@@ -129,18 +129,21 @@ public class ColorUtils
     public static String toColor(String text) {
         try {
             //Preliminary coloring
-            String content = ChatColor.translateAlternateColorCodes('&', text);
+            String content = text.indexOf('&') < 0 ? text : ChatColor.translateAlternateColorCodes('&', text);
             
             //Functional coloring (Tag identification)
-            for (FunctionalColor function : colors) content = function.coloring(content);
-            TagContentInfo previousColor;
-            while ((previousColor = TagContentExtractor.getTagContentInfo(content, "<previousColor>", "</previousColor>", false)) != null) {
-                String originalText = content;
-                content = previousColor.replace(content, previousColor.getContent() + ColorUtils.getPreviousColorAndTypeface(content, previousColor.getStartPosition()));
-                if (content.equals(originalText)) break;
+            if (content.indexOf('<') >= 0) {
+                for (FunctionalColor function : colors) content = function.coloring(content);
+                TagContentInfo previousColor;
+                while ((previousColor = TagContentExtractor.getTagContentInfo(content, "<previousColor>", "</previousColor>", false)) != null) {
+                    String originalText = content;
+                    content = previousColor.replace(content, previousColor.getContent() + ColorUtils.getPreviousColorAndTypeface(content, previousColor.getStartPosition()));
+                    if (content.equals(originalText)) break;
+                }
             }
-            
+
             //Hexadecimal coloring
+            if (content.indexOf('#') < 0) return content;
             List<String> hexadecimalColors = getHexadecimalColors(content);
             for (String color : hexadecimalColors) {
                 content = content.replace(color, ChatColor.of(color).toString());
@@ -162,15 +165,14 @@ public class ColorUtils
     public static String coloring(String text, ChatColor[] colors, String previousTypeface) {
         if (text == null || text.isEmpty()) return text;
         StringBuilder builder = new StringBuilder();
-        String colorName = "";
+        StringBuilder colorName = new StringBuilder();
         String[] characters = text.split("");
         for (int charIndex = 0, colorIndex = 0; charIndex < characters.length; charIndex++) {
             if ((characters[charIndex].equals("&") || characters[charIndex].equals("§")) && charIndex + 1 < characters.length) {
                 if (characters[charIndex + 1].equalsIgnoreCase("r")) {
-                    colorName = "";
+                    colorName.setLength(0);
                 } else {
-                    colorName+=characters[charIndex];
-                    colorName+=characters[charIndex + 1];
+                    colorName.append(characters[charIndex]).append(characters[charIndex + 1]);
                 }
                 charIndex++;
             } else {
@@ -187,16 +189,17 @@ public class ColorUtils
      * @return 
      */
     public static String getPreviousColorAndTypeface(String content, int start) {
-        String colorName = "§r";
+        StringBuilder colorName = new StringBuilder("§r");
         String previousText = content.substring(0, start);
         for (String color : getColorAndTypefaceSymbols(previousText)) {
             if (isTypefaceSymbol(color, 1)) {
-                colorName += color;
+                colorName.append(color);
             } else {
-                colorName = color;
+                colorName.setLength(0);
+                colorName.append(color);
             }
         }
-        return colorName;
+        return colorName.toString();
     }
     
     /**
@@ -206,16 +209,16 @@ public class ColorUtils
      * @return 
      */
     public static String getPreviousTypeface(String content, int start) {
-        String typefaceName = "";
+        StringBuilder typefaceName = new StringBuilder();
         String previousText = content.substring(0, start);
         for (String color : getColorAndTypefaceSymbols(previousText)) {
             if (isColorSymbol(color, 1)) {
-                typefaceName = "";
+                typefaceName.setLength(0);
             } else {
-                typefaceName += color;
+                typefaceName.append(color);
             }
         }
-        return typefaceName;
+        return typefaceName.toString();
     }
     
     /**

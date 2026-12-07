@@ -260,16 +260,7 @@ public class MessageUtil
     }
     
     public static String toLocallyPlaceholders(String text, ProxiedPlayer player) {
-        Map<String, String> placeholders = new HashMap();
-        placeholders.put("%player_ip%", player.getSocketAddress().toString().substring(1).split(":")[0]);
-        placeholders.put("%player_country%", player.getLocale().getCountry());
-        placeholders.put("%player_language%", player.getLocale().getLanguage());
-        placeholders.put("%player_server%", player.getServer().getInfo().getName());
-        placeholders.put("%player_displayname%", player.getDisplayName());
-        placeholders.put("%player_name%", player.getName());
-        placeholders.put("%player_ping%", String.valueOf(player.getPing()));
-        placeholders.put("%player_uuid%", player.getUniqueId().toString());
-        return ColorUtils.toColor(replacePlaceholders(player, text, placeholders));
+        return new PlayerText(text).render(new PlayerText.Values(player));
     }
     
     /**

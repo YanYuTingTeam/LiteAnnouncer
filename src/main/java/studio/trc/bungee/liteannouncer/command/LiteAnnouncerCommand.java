@@ -12,9 +12,6 @@ import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.md_5.bungee.api.plugin.Command;
 import net.md_5.bungee.api.plugin.TabExecutor;
-import net.md_5.bungee.config.Configuration;
-import studio.trc.bungee.liteannouncer.configuration.ConfigurationType;
-import studio.trc.bungee.liteannouncer.configuration.ConfigurationUtil;
 
 import studio.trc.bungee.liteannouncer.message.MessageUtil;
 import studio.trc.bungee.liteannouncer.util.PluginControl;
@@ -112,20 +109,8 @@ public class LiteAnnouncerCommand
                     return;
                 }
                 placeholders.put("{player}", player.getName());
-                Configuration data = ConfigurationUtil.getFileConfiguration(ConfigurationType.PLAYER_DATA);
-                List<String> list = data.get("PlayerData." + player.getUniqueId() + ".Ignored-Announcements") != null ? data.getStringList("PlayerData." + player.getUniqueId() + ".Ignored-Announcements") : new ArrayList();
-                data.set("PlayerData." + player.getUniqueId() + ".Name", player.getName());
-                if (list.contains("ALL")) {
-                    list.remove("ALL");
-                    data.set("PlayerData." + player.getUniqueId() + ".Ignored-Announcements", list);
-                    ConfigurationUtil.getConfig(ConfigurationType.PLAYER_DATA).saveConfig();
-                    MessageUtil.sendMessage(sender, "Command-Messages.Switch.Switch-On", placeholders);
-                } else {
-                    list.add("ALL");
-                    data.set("PlayerData." + player.getUniqueId() + ".Ignored-Announcements", list);
-                    ConfigurationUtil.getConfig(ConfigurationType.PLAYER_DATA).saveConfig();
-                    MessageUtil.sendMessage(sender, "Command-Messages.Switch.Switch-Off", placeholders);
-                }
+                boolean enabled = PluginControl.toggleIgnore(player.getUniqueId(), player.getName(), "ALL");
+                MessageUtil.sendMessage(sender, enabled ? "Command-Messages.Switch.Switch-On" : "Command-Messages.Switch.Switch-Off", placeholders);
             } else if (args[0].equalsIgnoreCase("ignore")) {
                 if (!PluginControl.hasPermission(sender, "Permissions.Commands.Ignore")) {
                     MessageUtil.sendMessage(sender, "No-Permission");
@@ -150,20 +135,8 @@ public class LiteAnnouncerCommand
                     return;
                 }
                 placeholders.put("{announcement}", announcement.getName());
-                Configuration data = ConfigurationUtil.getFileConfiguration(ConfigurationType.PLAYER_DATA);
-                List<String> list = data.get("PlayerData." + player.getUniqueId() + ".Ignored-Announcements") != null ? data.getStringList("PlayerData." + player.getUniqueId() + ".Ignored-Announcements") : new ArrayList();
-                data.set("PlayerData." + player.getUniqueId() + ".Name", player.getName());
-                if (list.contains(announcement.getName())) {
-                    list.remove(announcement.getName());
-                    data.set("PlayerData." + player.getUniqueId() + ".Ignored-Announcements", list);
-                    ConfigurationUtil.getConfig(ConfigurationType.PLAYER_DATA).saveConfig();
-                    MessageUtil.sendMessage(sender, "Command-Messages.Ignore.Ignore-On", placeholders);
-                } else {
-                    list.add(announcement.getName());
-                    data.set("PlayerData." + player.getUniqueId() + ".Ignored-Announcements", list);
-                    ConfigurationUtil.getConfig(ConfigurationType.PLAYER_DATA).saveConfig();
-                    MessageUtil.sendMessage(sender, "Command-Messages.Ignore.Ignore-Off", placeholders);
-                }
+                boolean enabled = PluginControl.toggleIgnore(player.getUniqueId(), player.getName(), announcement.getName());
+                MessageUtil.sendMessage(sender, enabled ? "Command-Messages.Ignore.Ignore-On" : "Command-Messages.Ignore.Ignore-Off", placeholders);
             } else {
                 MessageUtil.sendMessage(sender, "Command-Messages.Unknown-Command");
             }

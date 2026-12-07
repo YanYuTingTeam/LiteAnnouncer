@@ -1,6 +1,7 @@
 package studio.trc.bungee.liteannouncer.util.tools;
 
 import lombok.Getter;
+import studio.trc.bungee.liteannouncer.message.PlayerText;
 
 public class Title
 {
@@ -17,6 +18,11 @@ public class Title
     @Getter
     private final String subTitle;
     
+    @Getter
+    private final PlayerText titleText;
+    @Getter
+    private final PlayerText subTitleText;
+
     public Title(double fadein, double stay, double fadeout, double delay, String title, String subTitle) {
         this.fadein = fadein;
         this.stay = stay;
@@ -24,5 +30,7 @@ public class Title
         this.delay = delay;
         this.title = title;
         this.subTitle = subTitle;
+        this.titleText = new PlayerText(title);
+        this.subTitleText = new PlayerText(subTitle);
     }
 }
